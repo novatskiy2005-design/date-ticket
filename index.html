@@ -1,0 +1,305 @@
+﻿<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>За теб ❤️</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="welcome-card screen-transition" id="welcomeScreen">
+        <p class="eyebrow">
+    <span class="dancing-cat" aria-hidden="true">🐈</span>
+    Малко послание
+    <span class="dancing-cat" aria-hidden="true">🐈‍⬛</span>
+    <span
+    class="color-info"
+    title="Точно този цвят 2026 😁"
+    aria-label="Точно този цвят 2026"
+>i</span>
+</p>
+        <h1>Здравей, Били! ❤️</h1>
+        <p class="intro">Приготвих нещо специално за теб</p>
+
+        <button id="openButton" type="button">Виж какво има 👀</button>
+
+        <div id="message" class="message" aria-live="polite">
+    <p>Но първо трябва да отговориш на няколко въпроса 😁</p>
+    <button id="nextButton" type="button">Към въпросите →</button>
+</div>
+    </main>
+<section class="welcome-card screen-transition" id="questionsScreen" hidden>
+    <span class="color-info" title="Задръж курсора върху котенцата 🐱" aria-label="Задръж курсора върху котенцата">i</span>
+    <h1>Няколко въпроса 💬</h1>
+    <p class="flirty-note">Не се притеснявай: можеш да сбъркаш само в два от въпросите. И то едва ли 😉</p>
+    <form id="questionsForm" class="questions-form">
+        <fieldset class="question">
+            <legend>1. Кой е любимият ти цвят?</legend>
+            <label for="favoriteColor">Напиши отговора си:</label>
+            <input id="favoriteColor" name="favoriteColor" type="text" placeholder="Например, зелен" required>
+        </fieldset>
+
+        <fieldset class="question">
+            <legend>2. Какъв цвят са очите ти?</legend>
+            <label for="eyeColor">Избери отговор:</label>
+            <select id="eyeColor" name="eyeColor" required>
+                <option value="" selected disabled>Избери цвят</option>
+                <option value="кафяви">Кафяви</option>
+                <option value="сини">Сини</option>
+                <option value="зелени">Зелени</option>
+                <option value="сиви">Сиви</option>
+            </select>
+            <p id="answerFeedback" class="answer-feedback" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="question">
+            <legend>3. Как си представяш идеалната вечер?</legend>
+            <label for="idealEvening">Разкажи:</label>
+                <textarea id="idealEvening" name="idealEvening" rows="3" placeholder="Твоят вариант..." required></textarea>
+        </fieldset>
+    </form>
+    <button id="questionsNextButton" type="button" disabled>А сега — най-важният въпрос →</button>
+</section>
+
+<dialog class="no-dialog question4-dialog" id="question4Dialog">
+    <h2>4. Съгласна ли си да прекараш вечерта с мен? 😊</h2>
+    <fieldset class="question">
+        <div class="date-actions" id="dateActions">
+            <button class="yes-button" id="yesButton" type="button">Да ❤️</button>
+            <button class="no-button" id="noButton" type="button">Не</button>
+        </div>
+        <p id="dateFeedback" class="answer-feedback" aria-live="polite"></p>
+    </fieldset>
+    <dialog id="noDialog" class="no-dialog">
+        <h2>Стига бе</h2>
+        <p>Този бутон е само за протокола.</p>
+        <button id="closeDialog" type="button">Добре 😊</button>
+    </dialog>
+</dialog>
+
+<div class="cat-pictures" id="catPictures" hidden>
+    <img src="Cat-left.jpg" alt="Сива котка" title="аз">
+    <img src="cat-right.jpg" alt="Котка с дълги мигли" title="ти">
+</div>
+
+<div class="cat-pictures detail-cat-pictures" id="detailCatPictures" hidden>
+    <img src="cat_left_2.jpg" alt="Котка отляво" title="аз съм на работа">
+    <img src="cat_right_2.jpg" alt="Котка отдясно" title="Ти си с очила">
+</div>
+
+<section class="welcome-card confirmation-screen screen-transition" id="confirmationScreen" hidden>
+    <h1>Толкова се радвам, че се съгласи! ❤️</h1>
+    <img class="pug-gif" src="puggif.gif" alt="Радостен мопс танцува">
+    <p class="reaction-prompt">Можеш да оставиш реакция</p>
+    <div class="reaction-controls">
+        <div class="reaction-picker" id="reactionPicker" aria-label="Избери реакция">
+            <button class="reaction-button" type="button" data-reaction="🥰" aria-label="Влюбено лице" aria-pressed="false">🥰</button>
+            <button class="reaction-button" type="button" data-reaction="😍" aria-label="Усмивка със сърца в очите" aria-pressed="false">😍</button>
+            <button class="reaction-button" type="button" data-reaction="😊" aria-label="Усмихнато лице" aria-pressed="false">😊</button>
+            <button class="reaction-button" type="button" data-reaction="😄" aria-label="Широка усмивка" aria-pressed="false">😄</button>
+            <button class="reaction-button" type="button" data-reaction="😂" aria-label="Смеещо се лице" aria-pressed="false">😂</button>
+            <button id="moreReactionsButton" class="reaction-more" type="button" aria-label="Покажи всички реакции" aria-expanded="false" aria-controls="moreReactionsPanel">+</button>
+        </div>
+        <div class="emoji-picker" id="moreReactionsPanel" role="group" aria-label="Всички реакции" hidden>
+            <button class="reaction-button" type="button" data-reaction="😀">😀</button><button class="reaction-button" type="button" data-reaction="😃">😃</button><button class="reaction-button" type="button" data-reaction="😁">😁</button><button class="reaction-button" type="button" data-reaction="😆">😆</button><button class="reaction-button" type="button" data-reaction="😅">😅</button><button class="reaction-button" type="button" data-reaction="🤣">🤣</button><button class="reaction-button" type="button" data-reaction="😇">😇</button><button class="reaction-button" type="button" data-reaction="🙂">🙂</button>
+            <button class="reaction-button" type="button" data-reaction="🙃">🙃</button><button class="reaction-button" type="button" data-reaction="😉">😉</button><button class="reaction-button" type="button" data-reaction="😌">😌</button><button class="reaction-button" type="button" data-reaction="😘">😘</button><button class="reaction-button" type="button" data-reaction="😗">😗</button><button class="reaction-button" type="button" data-reaction="😙">😙</button><button class="reaction-button" type="button" data-reaction="😚">😚</button><button class="reaction-button" type="button" data-reaction="😋">😋</button>
+            <button class="reaction-button" type="button" data-reaction="😛">😛</button><button class="reaction-button" type="button" data-reaction="😜">😜</button><button class="reaction-button" type="button" data-reaction="🤪">🤪</button><button class="reaction-button" type="button" data-reaction="😝">😝</button><button class="reaction-button" type="button" data-reaction="🤑">🤑</button><button class="reaction-button" type="button" data-reaction="🤗">🤗</button><button class="reaction-button" type="button" data-reaction="🤭">🤭</button><button class="reaction-button" type="button" data-reaction="🤫">🤫</button>
+            <button class="reaction-button" type="button" data-reaction="🤔">🤔</button><button class="reaction-button" type="button" data-reaction="🫡">🫡</button><button class="reaction-button" type="button" data-reaction="🤨">🤨</button><button class="reaction-button" type="button" data-reaction="😐">😐</button><button class="reaction-button" type="button" data-reaction="😑">😑</button><button class="reaction-button" type="button" data-reaction="😏">😏</button><button class="reaction-button" type="button" data-reaction="🙄">🙄</button><button class="reaction-button" type="button" data-reaction="😬">😬</button>
+            <button class="reaction-button" type="button" data-reaction="😔">😔</button><button class="reaction-button" type="button" data-reaction="😪">😪</button><button class="reaction-button" type="button" data-reaction="😴">😴</button><button class="reaction-button" type="button" data-reaction="🤒">🤒</button><button class="reaction-button" type="button" data-reaction="🥵">🥵</button><button class="reaction-button" type="button" data-reaction="🥶">🥶</button><button class="reaction-button" type="button" data-reaction="🥴">🥴</button><button class="reaction-button" type="button" data-reaction="🤯">🤯</button>
+            <button class="reaction-button" type="button" data-reaction="🥳">🥳</button><button class="reaction-button" type="button" data-reaction="😎">😎</button><button class="reaction-button" type="button" data-reaction="🤓">🤓</button><button class="reaction-button" type="button" data-reaction="🧐">🧐</button><button class="reaction-button" type="button" data-reaction="😕">😕</button><button class="reaction-button" type="button" data-reaction="😟">😟</button><button class="reaction-button" type="button" data-reaction="🙁">🙁</button><button class="reaction-button" type="button" data-reaction="😮">😮</button>
+            <button class="reaction-button" type="button" data-reaction="😲">😲</button><button class="reaction-button" type="button" data-reaction="😳">😳</button><button class="reaction-button" type="button" data-reaction="🥺">🥺</button><button class="reaction-button" type="button" data-reaction="🥹">🥹</button><button class="reaction-button" type="button" data-reaction="😨">😨</button><button class="reaction-button" type="button" data-reaction="😰">😰</button><button class="reaction-button" type="button" data-reaction="😥">😥</button><button class="reaction-button" type="button" data-reaction="😢">😢</button>
+            <button class="reaction-button" type="button" data-reaction="😭">😭</button><button class="reaction-button" type="button" data-reaction="😱">😱</button><button class="reaction-button" type="button" data-reaction="😖">😖</button><button class="reaction-button" type="button" data-reaction="😣">😣</button><button class="reaction-button" type="button" data-reaction="😞">😞</button><button class="reaction-button" type="button" data-reaction="😩">😩</button><button class="reaction-button" type="button" data-reaction="😫">😫</button><button class="reaction-button" type="button" data-reaction="🥱">🥱</button>
+            <button class="reaction-button" type="button" data-reaction="😤">😤</button><button class="reaction-button" type="button" data-reaction="😡">😡</button><button class="reaction-button" type="button" data-reaction="🤬">🤬</button><button class="reaction-button" type="button" data-reaction="😈">😈</button><button class="reaction-button" type="button" data-reaction="👻">👻</button><button class="reaction-button" type="button" data-reaction="🤖">🤖</button><button class="reaction-button" type="button" data-reaction="💩">💩</button><button class="reaction-button" type="button" data-reaction="🙈">🙈</button>
+            <button class="reaction-button" type="button" data-reaction="❤️">❤️</button><button class="reaction-button" type="button" data-reaction="🧡">🧡</button><button class="reaction-button" type="button" data-reaction="💛">💛</button><button class="reaction-button" type="button" data-reaction="💚">💚</button><button class="reaction-button" type="button" data-reaction="💙">💙</button><button class="reaction-button" type="button" data-reaction="💜">💜</button><button class="reaction-button" type="button" data-reaction="🩷">🩷</button><button class="reaction-button" type="button" data-reaction="💔">💔</button>
+            <button class="reaction-button" type="button" data-reaction="💕">💕</button><button class="reaction-button" type="button" data-reaction="💞">💞</button><button class="reaction-button" type="button" data-reaction="💓">💓</button><button class="reaction-button" type="button" data-reaction="💗">💗</button><button class="reaction-button" type="button" data-reaction="💖">💖</button><button class="reaction-button" type="button" data-reaction="💘">💘</button><button class="reaction-button" type="button" data-reaction="👍">👍</button><button class="reaction-button" type="button" data-reaction="👎">👎</button>
+            <button class="reaction-button" type="button" data-reaction="👏">👏</button><button class="reaction-button" type="button" data-reaction="🙌">🙌</button><button class="reaction-button" type="button" data-reaction="🫶">🫶</button><button class="reaction-button" type="button" data-reaction="🙏">🙏</button><button class="reaction-button" type="button" data-reaction="🤞">🤞</button><button class="reaction-button" type="button" data-reaction="✌️">✌️</button><button class="reaction-button" type="button" data-reaction="🤟">🤟</button><button class="reaction-button" type="button" data-reaction="💪">💪</button>
+        </div>
+    </div>
+    <button id="detailsButton" type="button">Продължи...</button>
+</section>
+
+<section class="welcome-card event-info-screen screen-transition" id="eventInfoScreen" hidden>
+    <h1>Информация за срещата 💌</h1>
+    <h2>Идея: вечер на билярд</h2>
+    <p>Защо изобщо „Среща на билярд“:</p>
+    <p>Иска ми се да опозная по-добре състезателния ти дух, да разбера колко опасна съперничка си и да прекараме вечер, изпълнена с поводи за смях и добро настроение. 😁</p>
+    <p>А също така да опитаме нещо ново и просто да си прекараме добре заедно.</p>
+    <div class="date-meeting-photos">
+        <img src="srehta1.jpg" alt="Снимка на мястото за срещата, първа">
+        <img src="Srehta2.jpg" alt="Снимка на мястото за срещата, втора">
+    </div>
+    <button id="continueButton" type="button">Да продължим...</button>
+</section>
+
+<section class="welcome-card continuation-screen screen-transition" id="continuationScreen" hidden>
+    <span class="color-info" title="Тук котенцата имат друг текст 😅" aria-label="Тук котенцата имат друг текст">i</span>
+    <h1 class="details-heading" id="detailsHeading">Кога искаш да се видим? 📅</h1>
+    <div class="detail-list">
+        <details class="detail-item" id="dateDetails" open>
+            <summary>Дата</summary>
+            <div class="calendar-picker">
+                <div class="calendar-header">
+                    <button id="previousMonth" type="button" aria-label="Предишен месец">‹</button>
+                    <h3 id="calendarMonth" aria-live="polite"></h3>
+                    <button id="nextMonth" type="button" aria-label="Следващ месец">›</button>
+                </div>
+                <div class="calendar-weekdays" aria-hidden="true">
+                    <span>Пон</span><span>Вто</span><span>Сря</span><span>Чет</span><span>Пет</span><span>Съб</span><span>Нед</span>
+                </div>
+                <div class="calendar-grid" id="calendarGrid" aria-label="Календар"></div>
+                <p class="calendar-note">В деня, който избереш, съм зает от 19:20 до 24:00 ч.</p>
+                <p class="selected-date" id="selectedDate" aria-live="polite">Избери дата за срещата.</p>
+                <p id="calendarFeedback" class="drink-feedback" aria-live="polite"></p>
+            </div>
+        </details>
+        <details class="detail-item" id="foodDetails" hidden>
+            <summary>Храна</summary>
+            <p>Заведението предлага храна, но няма проблем гостите да си донесат собствена.</p>
+            <details class="caution-note">
+                <summary>Важно</summary>
+                <p>Ако искаш, можеш да си донесеш собствена храна.</p>
+            </details>
+            <label class="own-drink-option"><input id="ownFoodCheckbox" type="checkbox"> Собствен избор</label>
+            <input id="ownFoodInput" class="own-food-input" type="text" placeholder="Напиши какво би искала да хапнеш" disabled>
+            <p id="foodFeedback" class="drink-feedback" aria-live="polite"></p>
+            <div class="choice-fallback" id="foodFallbackNote" hidden>
+                <strong>Важно уточнение</strong>
+                <p>Ако откажеш храна, изборът остава на моя преценка.</p>
+            </div>
+            <button id="foodNextButton" type="button" hidden>Към напитките →</button>
+        </details>
+        <details class="detail-item" id="drinksDetails" hidden>
+            <summary>Напитки</summary>
+            <details class="caution-note">
+                <summary>Важно</summary>
+                <p>Заведението предлага храна и напитки, но няма проблем гостите да си донесат свои. Алкохолът се продава само в бутилки, а безалкохолните напитки са само в малки опаковки — 0,33 л. Топлите напитки са за сметка на заведението.</p>
+            </details>
+            <div class="drink-menu">
+                <h2>Меню с напитки</h2>
+                <p class="drink-instructions">Избери от 1 до 3 предложения.</p>
+                <p class="drink-count" id="drinkCount" aria-live="polite">Избрани: 0 от 3</p>
+                <div class="drink-categories">
+                    <details class="drink-category">
+                        <summary>🍺 Бира</summary>
+                        <ul>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Хайнекен наливна бира"> Хайнекен наливна бира</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Хайнекен 0%"> Хайнекен 0%</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Загорка ретро"> Загорка ретро</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Будвайзер"> Будвайзер</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Столично тъмно"> Столично тъмно</label></li>
+                        </ul>
+                    </details>
+                    <details class="drink-category">
+                        <summary>🥃 Уиски</summary>
+                        <ul>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Джак Даниелс"> Джак Даниелс</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Бушмилс"> Бушмилс</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Джеймисън"> Джеймисън</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Джони Уокър Блек Лейбъл"> Джони Уокър Блек Лейбъл</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Глен Грант Сингъл Малц"> Глен Грант Сингъл Малц</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Гленфидих 12г."> Гленфидих 12г.</label></li>
+                        </ul>
+                    </details>
+                    <details class="drink-category">
+                        <summary>🍷 Вино</summary>
+                        <ul>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Мидалидаре Совиньон Блан Силвър Ейнджъл"> Мидалидаре Совиньон Блан Силвър Ейнджъл</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Совиньон Блан, Шардоне и Вионие Капатово"> Совиньон Блан, Шардоне и Вионие Капатово</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Сира, Пти Верди и Примитиво Капатово"> Сира, Пти Верди и Примитиво Капатово</label></li>
+                        </ul>
+                    </details>
+                    <details class="drink-category">
+                        <summary>🍸 Други алкохолни напитки</summary>
+                        <ul>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Ракия Рубаят"> Ракия Рубаят</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Ракия Аристократ"> Ракия Аристократ</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Водка Абсолют"> Водка Абсолют</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Бейлис"> Бейлис</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Соджу"> Соджу</label></li>
+                        </ul>
+                    </details>
+                    <details class="drink-category">
+                        <summary>🥤 Безалкохолни напитки</summary>
+                        <ul>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Кока-Кола"> Кока-Кола</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Кока-Кола Зеро"> Кока-Кола Зеро</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Фанта"> Фанта</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Спрайт"> Спрайт</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Швепс"> Швепс</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Сок Капи"> Сок Капи</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Минерална вода Банкя"> Минерална вода Банкя</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Ред Бул"> Ред Бул</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Кафе"> Кафе — за сметка на заведението</label></li>
+                            <li><label><input type="checkbox" name="drinkChoice" value="Чай"> Чай — за сметка на заведението</label></li>
+                        </ul>
+                    </details>
+                </div>
+                <label class="own-drink-option"><input id="ownDrinkCheckbox" type="checkbox"> Собствен избор</label>
+                <input id="ownDrinkInput" class="own-drink-input" type="text" placeholder="Напиши каква напитка искаш" disabled>
+                <p id="drinkFeedback" class="drink-feedback" aria-live="polite"></p>
+                <div class="choice-fallback" id="drinkFallbackNote" hidden>
+                    <strong>Важно уточнение</strong>
+                    <p>Ако откажеш напитки, изборът остава на моя преценка.</p>
+                </div>
+                <button id="drinksNextButton" type="button" hidden>Към пожеланията →</button>
+            </div>
+        </details>
+        <details class="detail-item" id="wishesDetails" hidden>
+            <summary>Пожелания</summary>
+            <p>Ако имаш пожелания за срещата, напиши ги тук.</p>
+            <label class="own-drink-option"><input id="wishesCheckbox" type="checkbox"> Отговори за пожеланията</label>
+            <textarea id="wishesInput" class="own-wishes-input" rows="3" placeholder="Напиши какво би искала..." disabled></textarea>
+            <p id="wishesFeedback" class="drink-feedback" aria-live="polite"></p>
+        </details>
+    </div>
+    <p id="drinkSelectionFeedback" class="drink-feedback" aria-live="polite"></p>
+    <button id="ticketButton" type="button" hidden>Към билета 🎟️</button>
+</section>
+
+<dialog id="detailsIntroDialog" class="no-dialog details-intro-dialog">
+    <h2>Преди срещата 😊</h2>
+    <p>На тази страница трябва само да уточниш няколко подробности за срещата ни.</p>
+    <button id="startDetailsButton" type="button">Добре 😊</button>
+</dialog>
+
+<section class="welcome-card ticket-screen screen-transition" id="ticketScreen" hidden>
+    <h1>Билетите са готови 🎟️</h1>
+    <p>Отговорите ти са отпечатани на билетите:</p>
+    <p id="emailStatus" class="email-status" role="status" aria-live="polite" hidden></p>
+    <button id="retryEmailButton" type="button" hidden>Изпрати отчета отново</button>
+    <div class="ticket-stage" id="ticketStage">
+        <div class="ticket-envelope" id="ticketEnvelope" aria-hidden="true">💌</div>
+        <article class="date-ticket ticket-copy--mail">
+            <p class="ticket-print-label">Покана за среща ❤️</p>
+            <dl id="ticketAnswersMail" class="ticket-answers"></dl>
+        </article>
+        <article class="date-ticket ticket-copy--center">
+            <p class="ticket-print-label">Покана за среща ❤️</p>
+            <dl id="ticketAnswersCenter" class="ticket-answers"></dl>
+        </article>
+    </div>
+    <p class="ticket-mood-note">Задължително вземи със себе си добро настроение — така вечерта ще бъде страхотна.</p>
+</section>
+
+<dialog id="kissDialog" class="no-dialog kiss-dialog">
+    <div id="kissParticleLayer" class="kiss-particle-layer" aria-hidden="true"></div>
+    <h2>Целувки?</h2>
+    <img class="kiss-prompt-image" src="chmoki.jpg" alt="Целувки">
+    <div class="kiss-options">
+        <div class="kiss-option">
+            <button id="kissYesButton" type="button">Целувки</button>
+            <img id="yesCatImage" class="kiss-response-image" src="yescat.jpg" alt="Котката приема целувката" hidden>
+        </div>
+        <div class="kiss-option">
+            <button id="kissNoButton" type="button">Не</button>
+            <img id="noCatImage" class="kiss-response-image" src="nocat.jpg" alt="Котката отказва целувката" hidden>
+        </div>
+    </div>
+    <button id="openTicketButton" class="ticket-button" type="button" hidden>Към билета</button>
+</dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
+    <script src="email-config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
