@@ -621,34 +621,6 @@ button:disabled {
     overflow-wrap: anywhere;
 }
 
-.guest-ticket-form {
-    display: grid;
-    justify-items: center;
-    gap: 12px;
-    width: min(100%, 520px);
-    margin: 24px auto 0;
-}
-
-.guest-ticket-form label {
-    color: #71344f;
-    font-weight: 700;
-}
-
-.guest-ticket-form input {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #d9b8c6;
-    border-radius: 12px;
-    color: #482b3a;
-    background: #fff;
-    font: inherit;
-}
-
-.guest-ticket-form input:focus-visible {
-    outline: 3px solid rgba(201, 79, 124, 0.35);
-    outline-offset: 2px;
-}
-
 #retryEmailButton {
     margin: 0 auto 12px;
 }
