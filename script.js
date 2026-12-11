@@ -195,7 +195,7 @@ async function downloadGuestTicket() {
     document.head.append(style);
     const container = document.createElement("div");
     container.className = "ticket-pdf";
-    container.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1";
+    container.style.cssText = "position:absolute;left:0;top:0;z-index:9999";
     container.innerHTML = `
         <article class="ticket-pdf-card">
             <header class="ticket-pdf-header"><div class="ticket-pdf-eyebrow">ЕДНО МАЛКО ПОСЛАНИЕ</div><h1>Твоят билет 🎟️</h1><p>Една вечер, малко състезателен дух и добро настроение ❤️</p></header>
