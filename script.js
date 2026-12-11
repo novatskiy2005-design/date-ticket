@@ -152,7 +152,15 @@ async function sendOwnerReportByEmail(report) {
     }
 }
 
-function downloadGuestTicket() {
+async function downloadGuestTicket() {
+    const status = document.querySelector("#downloadTicketStatus");
+    const button = document.querySelector("#downloadTicketButton");
+    if (typeof window.html2pdf !== "function") {
+        status.hidden = false;
+        status.textContent = "PDF генераторът не се зареди. Провери интернет връзката и опитай отново.";
+        return;
+    }
+
     const escapeHtml = (value) => String(value)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -165,41 +173,63 @@ function downloadGuestTicket() {
         .filter(([question]) => question !== "Точна дата на срещата" && question !== "Пожелания")
         .map(([question, answer]) => `<p><strong>${escapeHtml(question)}</strong><br>${escapeHtml(answer).replace(/\n/g, "<br>")}</p>`)
         .join("\n");
-    const documentHtml = `<!doctype html>
-<html lang="bg">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Твоят билет 🎟️</title>
-<style>
-*{box-sizing:border-box}body{margin:0;padding:32px 16px;background:#f8edf1;color:#49343c;font-family:Georgia,"Times New Roman",serif}.ticket{max-width:560px;margin:0 auto;background:#fffafc;border:2px solid #e8cbd8;border-radius:18px;overflow:hidden;box-shadow:0 16px 42px #49343c22}.header{text-align:center;padding:30px 20px;background:#e8cbd8}.eyebrow{font-size:12px;letter-spacing:2px;color:#79546a}.header h1{margin:14px 0 6px;font-size:28px;font-weight:normal;color:#70475b}.header p{margin:0;color:#79546a}.content{padding:28px}.content p{line-height:1.7}.details{margin:24px 0;padding:18px 0;border-top:1px dashed #d8b7c8;border-bottom:1px dashed #d8b7c8}.label{margin-top:16px;font-size:12px;letter-spacing:1px;color:#b17b91}.value{margin-top:6px;font-size:19px;color:#70475b}.answers,.wishes{padding:14px 18px;border-radius:12px;background:#f8edf1;line-height:1.7;overflow-wrap:anywhere}.answers p{margin:8px 0}.mood{text-align:center;margin:26px 0 8px}.hearts{text-align:center;font-size:23px;margin:18px}.print{text-align:center;margin:20px auto}.print button{padding:12px 20px;border:0;border-radius:999px;background:#a93663;color:white;font:inherit;cursor:pointer}@media print{body{padding:0;background:#fff}.ticket{box-shadow:none}.print{display:none}}
-</style>
-</head>
-<body>
-<article class="ticket">
-<header class="header"><div class="eyebrow">ЕДНО МАЛКО ПОСЛАНИЕ</div><h1>Твоят билет 🎟️</h1><p>Една вечер, малко състезателен дух и добро настроение ❤️</p></header>
-<main class="content">
-<div class="eyebrow">СПЕЦИАЛНА ПОКАНА</div><h2 style="text-align:center;font-weight:normal;color:#70475b">Билет за двама 💌</h2>
-<p>Здравей, Били! 😊</p><p>Ето го и твоето малко напомняне за една вечер, която се надявам да бъде забавна и приятна за нас двамата.</p>
-<section class="details"><div class="label">КОНЦЕПЦИЯ</div><div class="value">Вечер на билярд 🎱</div><div class="label">ИЗБРАНА ДАТА</div><div class="value">${escapeHtml(dateAnswer)}</div><div class="label">СПЕЦИАЛЕН ГОСТ</div><div class="value">Били ❤️</div></section>
-<h3 style="font-weight:normal;color:#7d4d65">Твоите отговори 💌</h3><div class="answers">${answerMarkup}</div>
-<h3 style="font-weight:normal;color:#7d4d65;margin-top:24px">Твоите пожелания ✨</h3><div class="wishes">${escapeHtml(wishesAnswer).replace(/\n/g, "<br>")}</div>
-<p class="mood">Задължително вземи със себе си добро настроение — така вечерта ще бъде страхотна 😁</p><p class="hearts">❤️ 🎱 🐱 ❤️</p>
-</main></article><div class="print"><button onclick="window.print()">Отпечатай или запази като PDF</button></div>
-</body></html>`;
-    const blob = new Blob([documentHtml], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "bilet-za-dvama.html";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-    const status = document.querySelector("#downloadTicketStatus");
+    const style = document.createElement("style");
+    style.textContent = `
+        .ticket-pdf,.ticket-pdf *{box-sizing:border-box}
+        .ticket-pdf{width:680px;padding:24px;background:#f8edf1;color:#49343c;font-family:Georgia,"Times New Roman",serif}
+        .ticket-pdf-card{background:#fffafc;border:2px solid #e8cbd8;border-radius:18px;overflow:hidden}
+        .ticket-pdf-header{text-align:center;padding:30px 20px;background:#e8cbd8}
+        .ticket-pdf-eyebrow{font-size:12px;letter-spacing:2px;color:#79546a}
+        .ticket-pdf-header h1{margin:14px 0 6px;font-size:28px;font-weight:normal;color:#70475b}
+        .ticket-pdf-header p{margin:0;color:#79546a}
+        .ticket-pdf-content{padding:28px}
+        .ticket-pdf-content p{line-height:1.7}
+        .ticket-pdf-details{margin:24px 0;padding:18px 0;border-top:1px dashed #d8b7c8;border-bottom:1px dashed #d8b7c8;break-inside:avoid}
+        .ticket-pdf-label{margin-top:16px;font-size:12px;letter-spacing:1px;color:#b17b91}
+        .ticket-pdf-value{margin-top:6px;font-size:19px;color:#70475b}
+        .ticket-pdf-answers,.ticket-pdf-wishes{padding:14px 18px;border-radius:12px;background:#f8edf1;line-height:1.7;overflow-wrap:anywhere}
+        .ticket-pdf-answers p{margin:8px 0;break-inside:avoid}
+        .ticket-pdf-mood{text-align:center;margin:26px 0 8px}
+        .ticket-pdf-hearts{text-align:center;font-size:23px;margin:18px}
+    `;
+    document.head.append(style);
+    const container = document.createElement("div");
+    container.className = "ticket-pdf";
+    container.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1";
+    container.innerHTML = `
+        <article class="ticket-pdf-card">
+            <header class="ticket-pdf-header"><div class="ticket-pdf-eyebrow">ЕДНО МАЛКО ПОСЛАНИЕ</div><h1>Твоят билет 🎟️</h1><p>Една вечер, малко състезателен дух и добро настроение ❤️</p></header>
+            <main class="ticket-pdf-content">
+                <div class="ticket-pdf-eyebrow">СПЕЦИАЛНА ПОКАНА</div><h2 style="text-align:center;font-weight:normal;color:#70475b">Билет за двама 💌</h2>
+                <p>Здравей, Били! 😊</p><p>Ето го и твоето малко напомняне за една вечер, която се надявам да бъде забавна и приятна за нас двамата.</p>
+                <section class="ticket-pdf-details"><div class="ticket-pdf-label">КОНЦЕПЦИЯ</div><div class="ticket-pdf-value">Вечер на билярд 🎱</div><div class="ticket-pdf-label">ИЗБРАНА ДАТА</div><div class="ticket-pdf-value">${escapeHtml(dateAnswer)}</div><div class="ticket-pdf-label">СПЕЦИАЛЕН ГОСТ</div><div class="ticket-pdf-value">Били ❤️</div></section>
+                <h3 style="font-weight:normal;color:#7d4d65">Твоите отговори 💌</h3><div class="ticket-pdf-answers">${answerMarkup}</div>
+                <h3 style="font-weight:normal;color:#7d4d65;margin-top:24px">Твоите пожелания ✨</h3><div class="ticket-pdf-wishes">${escapeHtml(wishesAnswer).replace(/\n/g, "<br>")}</div>
+                <p class="ticket-pdf-mood">Задължително вземи със себе си добро настроение — така вечерта ще бъде страхотна 😁</p><p class="ticket-pdf-hearts">❤️ 🎱 🐱 ❤️</p>
+            </main>
+        </article>`;
+    document.body.append(container);
+    button.disabled = true;
     status.hidden = false;
-    status.textContent = "Билетът е изтеглен. Можеш да го отвориш или да го запазиш като PDF. ✅";
+    status.textContent = "Подготвям PDF билета…";
+    try {
+        await window.html2pdf().set({
+            margin: [8, 8, 8, 8],
+            filename: "bilet-za-dvama.pdf",
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: "#f8edf1" },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+            pagebreak: { mode: ["css", "legacy"] }
+        }).from(container).save();
+        status.textContent = "PDF билетът е изтеглен ✅";
+    } catch (error) {
+        console.error("Неуспешно създаване на PDF билета.", error);
+        status.textContent = "PDF файлът не се създаде. Провери интернет връзката и опитай отново.";
+    } finally {
+        container.remove();
+        style.remove();
+        button.disabled = false;
+    }
 }
 
 function transitionScreens(currentScreen, nextScreen, onStart) {
