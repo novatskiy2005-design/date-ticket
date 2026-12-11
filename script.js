@@ -1,4 +1,4 @@
-﻿const openButton = document.querySelector("#openButton");
+const openButton = document.querySelector("#openButton");
 const message = document.querySelector("#message");
 
 openButton.addEventListener("click", function () {
@@ -148,6 +148,56 @@ async function sendOwnerReportByEmail(report) {
         console.error("Неуспешно изпращане на пълния отчет чрез EmailJS.", error);
         status.textContent = `Имейлът не беше изпратен: ${error?.text || error?.message || "грешка в EmailJS"}`;
         retryButton.hidden = false;
+        return false;
+    }
+}
+
+async function sendGuestTicketByEmail(email) {
+    const config = window.DATE_TICKET_EMAILJS || {};
+    const status = document.querySelector("#guestEmailStatus");
+    const sendButton = document.querySelector("#guestTicketSendButton");
+    if (!config.publicKey || !config.serviceId || !config.guestTemplateId || !window.emailjs) {
+        status.hidden = false;
+        status.textContent = "Изпращането още не е настроено. Опитай отново по-късно.";
+        return false;
+    }
+
+    sendButton.disabled = true;
+    status.hidden = false;
+    status.textContent = "Изпращам билета по имейл…";
+    const escapeEmailHtml = (value) => String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    const dateAnswer = savedTicketAnswers.find(([question]) => question === "Точна дата на срещата")?.[1] || "";
+    const answers = savedTicketAnswers
+        .filter(([question]) => question !== "Точна дата на срещата" && question !== "Пожелания")
+        .map(([question, answer]) => `${escapeEmailHtml(question)}: ${escapeEmailHtml(answer)}`)
+        .join("\n");
+    const wishes = escapeEmailHtml(wishesInput.value.trim() || "Нямаш добавени пожелания.");
+
+    try {
+        await window.emailjs.send(
+            config.serviceId,
+            config.guestTemplateId,
+            {
+                to_email: email,
+                subject: "Твоята покана за среща 🎟️",
+                date: escapeEmailHtml(dateAnswer),
+                recipient_name: "Били",
+                answers,
+                wishes
+            },
+            { publicKey: config.publicKey }
+        );
+        status.textContent = "Билетът е изпратен на имейла ти ✅";
+        return true;
+    } catch (error) {
+        console.error("Неуспешно изпращане на билета чрез EmailJS.", error);
+        status.textContent = `Билетът не беше изпратен: ${error?.text || error?.message || "грешка в EmailJS"}`;
+        sendButton.disabled = false;
         return false;
     }
 }
@@ -807,6 +857,13 @@ document.querySelector("#retryEmailButton").addEventListener("click", function (
     if (window.dateTicketOwnerReport) {
         sendOwnerReportByEmail(window.dateTicketOwnerReport);
     }
+});
+
+document.querySelector("#guestTicketForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const emailInput = document.querySelector("#guestEmailInput");
+    if (!emailInput.reportValidity()) return;
+    sendGuestTicketByEmail(emailInput.value.trim());
 });
 
 document.querySelector("#closeDialog").addEventListener("click", function () {
