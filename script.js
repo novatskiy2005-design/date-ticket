@@ -152,54 +152,54 @@ async function sendOwnerReportByEmail(report) {
     }
 }
 
-async function sendGuestTicketByEmail(email) {
-    const config = window.DATE_TICKET_EMAILJS || {};
-    const status = document.querySelector("#guestEmailStatus");
-    const sendButton = document.querySelector("#guestTicketSendButton");
-    if (!config.publicKey || !config.serviceId || !config.guestTemplateId || !window.emailjs) {
-        status.hidden = false;
-        status.textContent = "Изпращането още не е настроено. Опитай отново по-късно.";
-        return false;
-    }
-
-    sendButton.disabled = true;
-    status.hidden = false;
-    status.textContent = "Изпращам билета по имейл…";
-    const escapeEmailHtml = (value) => String(value)
+function downloadGuestTicket() {
+    const escapeHtml = (value) => String(value)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/\"/g, "&quot;")
         .replace(/'/g, "&#39;");
     const dateAnswer = savedTicketAnswers.find(([question]) => question === "Точна дата на срещата")?.[1] || "";
-    const answers = savedTicketAnswers
+    const wishesAnswer = savedTicketAnswers.find(([question]) => question === "Пожелания")?.[1] || "Нямаш добавени пожелания.";
+    const answerMarkup = savedTicketAnswers
         .filter(([question]) => question !== "Точна дата на срещата" && question !== "Пожелания")
-        .map(([question, answer]) => `${escapeEmailHtml(question)}: ${escapeEmailHtml(answer)}`)
+        .map(([question, answer]) => `<p><strong>${escapeHtml(question)}</strong><br>${escapeHtml(answer).replace(/\n/g, "<br>")}</p>`)
         .join("\n");
-    const wishes = escapeEmailHtml(wishesInput.value.trim() || "Нямаш добавени пожелания.");
+    const documentHtml = `<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Твоят билет 🎟️</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:32px 16px;background:#f8edf1;color:#49343c;font-family:Georgia,"Times New Roman",serif}.ticket{max-width:560px;margin:0 auto;background:#fffafc;border:2px solid #e8cbd8;border-radius:18px;overflow:hidden;box-shadow:0 16px 42px #49343c22}.header{text-align:center;padding:30px 20px;background:#e8cbd8}.eyebrow{font-size:12px;letter-spacing:2px;color:#79546a}.header h1{margin:14px 0 6px;font-size:28px;font-weight:normal;color:#70475b}.header p{margin:0;color:#79546a}.content{padding:28px}.content p{line-height:1.7}.details{margin:24px 0;padding:18px 0;border-top:1px dashed #d8b7c8;border-bottom:1px dashed #d8b7c8}.label{margin-top:16px;font-size:12px;letter-spacing:1px;color:#b17b91}.value{margin-top:6px;font-size:19px;color:#70475b}.answers,.wishes{padding:14px 18px;border-radius:12px;background:#f8edf1;line-height:1.7;overflow-wrap:anywhere}.answers p{margin:8px 0}.mood{text-align:center;margin:26px 0 8px}.hearts{text-align:center;font-size:23px;margin:18px}.print{text-align:center;margin:20px auto}.print button{padding:12px 20px;border:0;border-radius:999px;background:#a93663;color:white;font:inherit;cursor:pointer}@media print{body{padding:0;background:#fff}.ticket{box-shadow:none}.print{display:none}}
+</style>
+</head>
+<body>
+<article class="ticket">
+<header class="header"><div class="eyebrow">ЕДНО МАЛКО ПОСЛАНИЕ</div><h1>Твоят билет 🎟️</h1><p>Една вечер, малко състезателен дух и добро настроение ❤️</p></header>
+<main class="content">
+<div class="eyebrow">СПЕЦИАЛНА ПОКАНА</div><h2 style="text-align:center;font-weight:normal;color:#70475b">Билет за двама 💌</h2>
+<p>Здравей, Били! 😊</p><p>Ето го и твоето малко напомняне за една вечер, която се надявам да бъде забавна и приятна за нас двамата.</p>
+<section class="details"><div class="label">КОНЦЕПЦИЯ</div><div class="value">Вечер на билярд 🎱</div><div class="label">ИЗБРАНА ДАТА</div><div class="value">${escapeHtml(dateAnswer)}</div><div class="label">СПЕЦИАЛЕН ГОСТ</div><div class="value">Били ❤️</div></section>
+<h3 style="font-weight:normal;color:#7d4d65">Твоите отговори 💌</h3><div class="answers">${answerMarkup}</div>
+<h3 style="font-weight:normal;color:#7d4d65;margin-top:24px">Твоите пожелания ✨</h3><div class="wishes">${escapeHtml(wishesAnswer).replace(/\n/g, "<br>")}</div>
+<p class="mood">Задължително вземи със себе си добро настроение — така вечерта ще бъде страхотна 😁</p><p class="hearts">❤️ 🎱 🐱 ❤️</p>
+</main></article><div class="print"><button onclick="window.print()">Отпечатай или запази като PDF</button></div>
+</body></html>`;
+    const blob = new Blob([documentHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bilet-za-dvama.html";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    try {
-        await window.emailjs.send(
-            config.serviceId,
-            config.guestTemplateId,
-            {
-                to_email: email,
-                subject: "Твоята покана за среща 🎟️",
-                date: escapeEmailHtml(dateAnswer),
-                recipient_name: "Били",
-                answers,
-                wishes
-            },
-            { publicKey: config.publicKey }
-        );
-        status.textContent = "Билетът е изпратен на имейла ти ✅";
-        return true;
-    } catch (error) {
-        console.error("Неуспешно изпращане на билета чрез EmailJS.", error);
-        status.textContent = `Билетът не беше изпратен: ${error?.text || error?.message || "грешка в EmailJS"}`;
-        sendButton.disabled = false;
-        return false;
-    }
+    const status = document.querySelector("#downloadTicketStatus");
+    status.hidden = false;
+    status.textContent = "Билетът е изтеглен. Можеш да го отвориш или да го запазиш като PDF. ✅";
 }
 
 function transitionScreens(currentScreen, nextScreen, onStart) {
@@ -859,11 +859,8 @@ document.querySelector("#retryEmailButton").addEventListener("click", function (
     }
 });
 
-document.querySelector("#guestTicketForm").addEventListener("submit", function (event) {
-    event.preventDefault();
-    const emailInput = document.querySelector("#guestEmailInput");
-    if (!emailInput.reportValidity()) return;
-    sendGuestTicketByEmail(emailInput.value.trim());
+document.querySelector("#downloadTicketButton").addEventListener("click", function () {
+    downloadGuestTicket();
 });
 
 document.querySelector("#closeDialog").addEventListener("click", function () {
